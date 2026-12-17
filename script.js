@@ -19,7 +19,14 @@ let timerInterval = null;
 let animation = null;
 
 const keys = {};
+
 const input = {
+  1: { left: false, right: false, jump: false, kick: false },
+  2: { left: false, right: false, jump: false, kick: false }
+};
+
+// Entradas separadas para teclado e toque
+const touchInput = {
   1: { left: false, right: false, jump: false, kick: false },
   2: { left: false, right: false, jump: false, kick: false }
 };
@@ -28,13 +35,14 @@ const goal = { height: 105, width: 20 };
 
 function makePlayer(x, y, team, name, human, id) {
   return {
-    x, y, vx: 0, vy: 0,
+    x, y,
+    vx: 0,
+    vy: 0,
     r: 25,
     team,
     name,
     human,
     id,
-    speed: 0,
     direction: team === 0 ? 1 : -1,
     grounded: false,
     jumpReady: true,
@@ -54,12 +62,25 @@ function resetBall() {
 }
 
 function resetPlayers() {
-  players = [
-    makePlayer(190, ground - 25, 0, "P1", true, 1),
-    makePlayer(710, ground - 25, 1, "IA", false, 0)
-  ];
+  // Modo 1: um jogador contra duas IAs
+  if (mode === 1) {
+    players = [
+      makePlayer(190, ground - 25, 0, "P1", true, 1),
+      makePlayer(710, ground - 25, 1, "IA", false, 0),
+      makePlayer(820, ground - 25, 1, "IA", false, 0)
+    ];
+  }
 
+  // Modo 2: dois jogadores em times opostos
   if (mode === 2) {
+    players = [
+      makePlayer(190, ground - 25, 0, "P1", true, 1),
+      makePlayer(710, ground - 25, 1, "P2", true, 2)
+    ];
+  }
+
+  // Modo 3: dois jogadores juntos contra duas IAs
+  if (mode === 3) {
     players = [
       makePlayer(160, ground - 25, 0, "P1", true, 1),
       makePlayer(290, ground - 25, 0, "P2", true, 2),
@@ -67,30 +88,20 @@ function resetPlayers() {
       makePlayer(820, ground - 25, 1, "IA", false, 0)
     ];
   }
-
-  if (mode === 3) {
-    players = [
-      makePlayer(160, ground - 25, 0, "P1", true, 1),
-      makePlayer(290, ground - 25, 1, "P2", true, 2)
-    ];
-  }
-
-  if (mode === 1) {
-    players.push(makePlayer(820, ground - 25, 1, "IA", false, 0));
-  }
 }
 
 function startGame(selectedMode) {
   mode = selectedMode;
+
   score = [0, 0];
   time = 60;
   paused = false;
   finished = false;
   playing = true;
 
+  resetInputs();
   resetPlayers();
   resetBall();
-  resetInputs();
 
   document.getElementById("menu").classList.add("hidden");
   document.getElementById("game").classList.remove("hidden");
@@ -99,7 +110,8 @@ function startGame(selectedMode) {
   document.getElementById("message").classList.add("hidden");
 
   document.getElementById("controls2").classList.toggle(
-    "hidden", mode === 1
+    "hidden",
+    mode === 1
   );
 
   updateScore();
@@ -117,6 +129,7 @@ function startGame(selectedMode) {
   }, 1000);
 
   cancelAnimationFrame(animation);
+  draw();
   loop();
 }
 
@@ -128,11 +141,13 @@ function setControl(type) {
   });
 
   document.getElementById("joy1").classList.toggle(
-    "hidden", type !== "joy"
+    "hidden",
+    type !== "joy"
   );
 
   document.getElementById("joy2").classList.toggle(
-    "hidden", type !== "joy"
+    "hidden",
+    type !== "joy"
   );
 }
 
@@ -152,15 +167,15 @@ function updateTimer() {
 
 function resetInputs() {
   for (const id of [1, 2]) {
-    Object.assign(input[id], {
-      left: false,
-      right: false,
-      jump: false,
-      kick: false
-    });
+    for (const action of ["left", "right", "jump", "kick"]) {
+      input[id][action] = false;
+      touchInput[id][action] = false;
+    }
   }
 
-  Object.keys(keys).forEach(k => keys[k] = false);
+  Object.keys(keys).forEach(k => {
+    keys[k] = false;
+  });
 
   document.querySelectorAll(".joy-knob").forEach(knob => {
     knob.style.left = "50%";
@@ -174,10 +189,16 @@ function togglePause() {
   paused = !paused;
 
   document.getElementById("pauseMenu").classList.toggle(
-    "hidden", !paused
+    "hidden",
+    !paused
   );
 
   resetInputs();
+
+  if (!paused) {
+    cancelAnimationFrame(animation);
+    loop();
+  }
 }
 
 function goMenu() {
@@ -202,13 +223,19 @@ function endGame() {
 
   finished = true;
   playing = false;
+
   clearInterval(timerInterval);
   resetInputs();
 
   let title = "EMPATE!";
 
-  if (score[0] > score[1]) title = "TIME AZUL VENCEU!";
-  if (score[1] > score[0]) title = "TIME VERMELHO VENCEU!";
+  if (score[0] > score[1]) {
+    title = "TIME AZUL VENCEU!";
+  }
+
+  if (score[1] > score[0]) {
+    title = "TIME VERMELHO VENCEU!";
+  }
 
   document.getElementById("endTitle").textContent = title;
   document.getElementById("endMenu").classList.remove("hidden");
@@ -240,11 +267,19 @@ function goalScored(team) {
 // TECLADO
 window.addEventListener("keydown", e => {
   const allowed = [
-    "ArrowLeft", "ArrowRight", "ArrowUp",
-    "Space", "KeyA", "KeyD", "KeyW", "KeyF"
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowUp",
+    "Space",
+    "KeyA",
+    "KeyD",
+    "KeyW",
+    "KeyF"
   ];
 
-  if (allowed.includes(e.code)) e.preventDefault();
+  if (allowed.includes(e.code)) {
+    e.preventDefault();
+  }
 
   keys[e.code] = true;
 });
@@ -254,48 +289,56 @@ window.addEventListener("keyup", e => {
 });
 
 function readKeyboard() {
-  input[1].left = !!keys.ArrowLeft;
-  input[1].right = !!keys.ArrowRight;
-  input[1].jump = !!keys.ArrowUp;
-  input[1].kick = !!keys.Space;
+  // Teclado OU toque: um não apaga o outro
+  input[1].left = !!keys.ArrowLeft || touchInput[1].left;
+  input[1].right = !!keys.ArrowRight || touchInput[1].right;
+  input[1].jump = !!keys.ArrowUp || touchInput[1].jump;
+  input[1].kick = !!keys.Space || touchInput[1].kick;
 
-  input[2].left = !!keys.KeyA;
-  input[2].right = !!keys.KeyD;
-  input[2].jump = !!keys.KeyW;
-  input[2].kick = !!keys.KeyF;
+  input[2].left = !!keys.KeyA || touchInput[2].left;
+  input[2].right = !!keys.KeyD || touchInput[2].right;
+  input[2].jump = !!keys.KeyW || touchInput[2].jump;
+  input[2].kick = !!keys.KeyF || touchInput[2].kick;
 }
 
-// CONTROLES TOUCH E MOUSE
+// BOTÕES DE ANDAR
 document.querySelectorAll(".move").forEach(button => {
   const id = Number(button.dataset.player);
   const action = button.dataset.action;
 
   button.addEventListener("pointerdown", e => {
     e.preventDefault();
+
+    if (!playing || paused || finished) return;
+
     button.setPointerCapture(e.pointerId);
-    input[id][action] = true;
+    touchInput[id][action] = true;
   });
 
   ["pointerup", "pointercancel", "lostpointercapture"].forEach(ev => {
     button.addEventListener(ev, () => {
-      input[id][action] = false;
+      touchInput[id][action] = false;
     });
   });
 });
 
+// BOTÕES DE PULAR E CHUTAR
 document.querySelectorAll(".jump, .kick").forEach(button => {
   const id = Number(button.dataset.player);
   const action = button.classList.contains("jump") ? "jump" : "kick";
 
   button.addEventListener("pointerdown", e => {
     e.preventDefault();
+
+    if (!playing || paused || finished) return;
+
     button.setPointerCapture(e.pointerId);
-    input[id][action] = true;
+    touchInput[id][action] = true;
   });
 
   ["pointerup", "pointercancel", "lostpointercapture"].forEach(ev => {
     button.addEventListener(ev, () => {
-      input[id][action] = false;
+      touchInput[id][action] = false;
     });
   });
 });
@@ -308,7 +351,7 @@ document.querySelectorAll(".jump, .kick").forEach(button => {
   let active = false;
 
   function moveJoy(e) {
-    if (!active) return;
+    if (!active || !playing || paused || finished) return;
 
     const rect = joy.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
@@ -328,12 +371,16 @@ document.querySelectorAll(".jump, .kick").forEach(button => {
     knob.style.left = `calc(50% + ${dx}px)`;
     knob.style.top = `calc(50% + ${dy}px)`;
 
-    input[id].left = dx < -10;
-    input[id].right = dx > 10;
-    input[id].jump = dy < -25;
+    touchInput[id].left = dx < -10;
+    touchInput[id].right = dx > 10;
+    touchInput[id].jump = dy < -25;
   }
 
   joy.addEventListener("pointerdown", e => {
+    e.preventDefault();
+
+    if (!playing || paused || finished) return;
+
     active = true;
     joy.setPointerCapture(e.pointerId);
     moveJoy(e);
@@ -343,9 +390,11 @@ document.querySelectorAll(".jump, .kick").forEach(button => {
 
   function stopJoy() {
     active = false;
-    input[id].left = false;
-    input[id].right = false;
-    input[id].jump = false;
+
+    touchInput[id].left = false;
+    touchInput[id].right = false;
+    touchInput[id].jump = false;
+
     knob.style.left = "50%";
     knob.style.top = "50%";
   }
@@ -355,6 +404,7 @@ document.querySelectorAll(".jump, .kick").forEach(button => {
   joy.addEventListener("lostpointercapture", stopJoy);
 });
 
+// MOVIMENTO DOS JOGADORES
 function movePlayer(p) {
   const controls = input[p.id];
 
@@ -382,8 +432,7 @@ function movePlayer(p) {
       kick(p);
     }
   } else {
-    // IA: procura a bola
-    const distance = ball.x - p.x;
+    // INTELIGÊNCIA ARTIFICIAL
     const target = p.team === 0
       ? ball.x - 35
       : ball.x + 35;
@@ -412,6 +461,7 @@ function movePlayer(p) {
   }
 
   p.x += p.vx;
+
   p.vy += 0.55;
   p.y += p.vy;
 
@@ -425,21 +475,29 @@ function movePlayer(p) {
 
   p.x = Math.max(25, Math.min(W - 25, p.x));
 
-  if (p.kickCooldown > 0) p.kickCooldown--;
+  if (p.kickCooldown > 0) {
+    p.kickCooldown--;
+  }
 }
 
+// CHUTE
 function kick(p) {
-  const distance = Math.hypot(ball.x - p.x, ball.y - p.y);
+  const distance = Math.hypot(
+    ball.x - p.x,
+    ball.y - p.y
+  );
 
   if (distance < 72) {
     const direction = p.team === 0 ? 1 : -1;
 
     ball.vx = direction * 10;
     ball.vy = -5;
+
     p.kickCooldown = 25;
   }
 }
 
+// FÍSICA DA BOLA
 function updateBall() {
   ball.x += ball.vx;
   ball.y += ball.vy;
@@ -452,7 +510,9 @@ function updateBall() {
     ball.y = ground - ball.r;
     ball.vy *= -0.72;
 
-    if (Math.abs(ball.vy) < 1) ball.vy = 0;
+    if (Math.abs(ball.vy) < 1) {
+      ball.vy = 0;
+    }
   }
 
   // Teto
@@ -461,7 +521,7 @@ function updateBall() {
     ball.vy *= -0.7;
   }
 
-  // Paredes e gols
+  // Parede esquerda e gol
   if (ball.x - ball.r < 0) {
     if (ball.y > ground - goal.height) {
       goalScored(1);
@@ -472,6 +532,7 @@ function updateBall() {
     ball.vx *= -0.7;
   }
 
+  // Parede direita e gol
   if (ball.x + ball.r > W) {
     if (ball.y > ground - goal.height) {
       goalScored(0);
@@ -482,11 +543,11 @@ function updateBall() {
     ball.vx *= -0.7;
   }
 
-  // Colisão entre bola e jogadores
+  // Colisão com jogadores
   players.forEach(p => {
-    let dx = ball.x - p.x;
-    let dy = ball.y - p.y;
-    let distance = Math.hypot(dx, dy);
+    const dx = ball.x - p.x;
+    const dy = ball.y - p.y;
+    const distance = Math.hypot(dx, dy);
     const minimum = ball.r + p.r;
 
     if (distance < minimum && distance > 0) {
@@ -507,7 +568,7 @@ function updateBall() {
   ball.vy = Math.max(-14, Math.min(14, ball.vy));
 }
 
-// DESENHO DO CAMPO
+// CAMPO
 function drawField() {
   ctx.clearRect(0, 0, W, H);
 
@@ -536,7 +597,7 @@ function drawField() {
   ctx.arc(W / 2, ground + 28, 48, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Área dos gols
+  // Áreas
   ctx.strokeRect(0, ground - 100, 100, 100);
   ctx.strokeRect(W - 100, ground - 100, 100, 100);
 
@@ -547,10 +608,12 @@ function drawField() {
 
   ctx.strokeStyle = "#fff";
   ctx.lineWidth = 4;
+
   ctx.strokeRect(0, ground - goal.height, goal.width, goal.height);
   ctx.strokeRect(W - goal.width, ground - goal.height, goal.width, goal.height);
 }
 
+// JOGADORES
 function drawPlayer(p) {
   ctx.save();
 
@@ -590,6 +653,7 @@ function drawPlayer(p) {
   ctx.restore();
 }
 
+// BOLA
 function drawBall() {
   ctx.save();
 
@@ -613,12 +677,16 @@ function drawBall() {
   ctx.restore();
 }
 
+// DESENHO GERAL
 function draw() {
   drawField();
+
   players.forEach(drawPlayer);
+
   drawBall();
 }
 
+// LOOP PRINCIPAL
 function loop() {
   if (!playing || paused || finished) return;
 
@@ -630,12 +698,14 @@ function loop() {
 
   draw();
 
-  animation = requestAnimationFrame(loop);
+  if (playing && !paused && !finished) {
+    animation = requestAnimationFrame(loop);
+  }
 }
 
-// Limpar controles ao sair da página
+// LIMPAR CONTROLES AO SAIR DA PÁGINA
 window.addEventListener("blur", resetInputs);
 
-// Inicialização
+// INICIALIZAÇÃO
 setControl("arrows");
 drawField();
