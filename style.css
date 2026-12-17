@@ -1,5 +1,342 @@
 
-/* Controles exclusivos do modo 1 jogador vs IA */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  font-family: Arial, Helvetica, sans-serif;
+  color: white;
+  background: #071426;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top, #173b59, #071426 70%);
+  overflow-x: hidden;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  color: white;
+  font-weight: bold;
+  touch-action: none;
+  user-select: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* MENU PRINCIPAL */
+
+#app {
+  width: 100%;
+  min-height: 100vh;
+}
+
+#menu {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 24px 16px;
+  gap: 16px;
+  text-align: center;
+}
+
+#menu h1 {
+  font-size: clamp(32px, 8vw, 58px);
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #fff;
+  text-shadow: 0 4px 18px #00aaff66;
+}
+
+#menu h1 span {
+  color: #20d6ff;
+}
+
+#menu p {
+  color: #a9c4d8;
+  font-size: 14px;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.mode-btn {
+  width: min(100%, 360px);
+  min-height: 68px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #0878d1, #064b9c);
+  box-shadow: 0 5px 0 #03366e;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  padding: 12px;
+  transition: transform .15s, filter .15s;
+}
+
+.mode-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #03366e;
+}
+
+.mode-btn b {
+  font-size: 17px;
+}
+
+.mode-btn small {
+  font-size: 12px;
+  color: #d7edff;
+}
+
+#menu button:not(.mode-btn) {
+  background: #18344d;
+  border: 1px solid #37617e;
+  border-radius: 10px;
+  padding: 12px 18px;
+  margin: 4px;
+}
+
+/* TELA DO JOGO */
+
+#game {
+  min-height: 100vh;
+  width: 100%;
+  display: block;
+  position: relative;
+  padding: 10px;
+  overflow: hidden;
+}
+
+#gameHeader {
+  width: min(100%, 900px);
+  margin: 0 auto 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#gameHeader > * {
+  font-weight: 900;
+}
+
+#scoreBlue {
+  color: #38aaff;
+  font-size: 23px;
+}
+
+#scoreRed {
+  color: #ff5757;
+  font-size: 23px;
+}
+
+#timer {
+  color: white;
+  background: #152b40;
+  border: 1px solid #35536c;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 19px;
+}
+
+#pauseBtn {
+  background: #e6a52c;
+  color: #17202b;
+  border-radius: 10px;
+  padding: 10px 15px;
+}
+
+/* CAMPO */
+
+#cv {
+  display: block;
+  width: min(100%, 900px);
+  height: auto;
+  aspect-ratio: 900 / 440;
+  margin: 0 auto;
+  background: #168d45;
+  border: 4px solid #e6f4e9;
+  border-radius: 10px;
+  box-shadow: 0 8px 25px #0007;
+  touch-action: none;
+}
+
+/* MENSAGENS */
+
+#message {
+  text-align: center;
+  color: #ffe56c;
+  font-size: clamp(18px, 5vw, 28px);
+  font-weight: 900;
+  margin: 10px;
+  text-shadow: 0 2px 5px #000;
+}
+
+/* CONTROLES MOBILE */
+
+#mobileControls {
+  width: min(100%, 900px);
+  min-height: 125px;
+  margin: 12px auto 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  position: relative;
+  padding: 8px;
+}
+
+.playerControls {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+}
+
+.controlTop {
+  display: flex;
+  justify-content: center;
+}
+
+.controlBottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.movement {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.move,
+.jump,
+.kick {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #173c5b;
+  border: 2px solid #8acfff;
+  box-shadow: 0 4px 0 #09243a;
+  font-size: 17px;
+  opacity: .88;
+}
+
+.jump {
+  background: #0878d1;
+}
+
+.kick {
+  background: #e58c19;
+  border-color: #ffd28a;
+  border-radius: 14px;
+  width: 90px;
+  height: 43px;
+  font-size: 13px;
+}
+
+.move:active,
+.jump:active,
+.kick:active {
+  filter: brightness(1.35);
+  transform: scale(.94);
+}
+
+.rightControls {
+  flex-direction: row;
+}
+
+#controls2 {
+  border-left: 1px solid #ffffff33;
+  padding-left: 10px;
+}
+
+/* JOYSTICKS */
+
+#joy1,
+#joy2 {
+  width: 105px;
+  height: 85px;
+  border: 2px solid #a9dfff88;
+  background: #102b4588;
+  border-radius: 50%;
+  position: relative;
+  touch-action: none;
+}
+
+#joy1::after,
+#joy2::after {
+  content: "";
+  width: 36px;
+  height: 36px;
+  background: #62bdff;
+  border: 2px solid white;
+  border-radius: 50%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* PAUSA E FIM DE PARTIDA */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: #020914dd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+#pauseMenu,
+#endMenu {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: #020914dd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  text-align: center;
+}
+
+#pauseMenu button,
+#endMenu button {
+  width: min(100%, 260px);
+  padding: 15px;
+  border-radius: 12px;
+  background: #0878d1;
+  font-size: 16px;
+}
+
+#pauseMenu button:last-child,
+#endMenu button:last-child {
+  background: #29445b;
+}
+
+/* MODO 1 JOGADOR VS IA */
+
 #mobileControls.singlePlayer #controls1 {
   width: 100%;
   display: flex;
@@ -28,15 +365,80 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-}/* Corrige a troca entre menu e partida */
-.hidden {
-  display: none !important;
 }
 
-#menu:not(.hidden) {
-  display: flex;
+/* COMPUTADOR E CELULARES */
+
+@media (min-width: 700px) {
+  #mobileControls {
+    max-width: 700px;
+  }
+
+  .move,
+  .jump {
+    width: 62px;
+    height: 62px;
+  }
+
+  .kick {
+    width: 105px;
+    height: 48px;
+  }
 }
 
-#game:not(.hidden) {
-  display: block;
+@media (max-width: 480px) {
+  #game {
+    padding: 6px;
+  }
+
+  #gameHeader {
+    gap: 5px;
+  }
+
+  #scoreBlue,
+  #scoreRed {
+    font-size: 19px;
+  }
+
+  #timer {
+    font-size: 16px;
+    padding: 7px 9px;
+  }
+
+  #pauseBtn {
+    padding: 9px 10px;
+    font-size: 12px;
+  }
+
+  #mobileControls {
+    min-height: 115px;
+    padding: 3px;
+    gap: 5px;
+  }
+
+  .move,
+  .jump {
+    width: 47px;
+    height: 47px;
+    font-size: 14px;
+  }
+
+  .kick {
+    width: 76px;
+    height: 39px;
+    font-size: 11px;
+  }
+
+  #joy1,
+  #joy2 {
+    width: 75px;
+    height: 65px;
+  }
+
+  #joy1::after,
+  #joy2::after {
+    width: 29px;
+    height: 29px;
+  }
 }
+
