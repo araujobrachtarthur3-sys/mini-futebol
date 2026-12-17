@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini Futebol 2D</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+  <section id="menu">
+    <h1>MINI FUTEBOL <span>2D</span></h1>
+    <p>ESCOLHA SEU MODO DE JOGO</p>
+
+    <button class="mode blue" onclick="startGame(1)">
+      1 JOGADOR
+      <small>Você contra a IA</small>
+    </button>
+
+    <button class="mode green" onclick="startGame(2)">
+      2 JOGADORES
+      <small>Mesmo time contra a IA</small>
+    </button>
+
+    <button class="mode red" onclick="startGame(3)">
+      2 JOGADORES
+      <small>Times opostos</small>
+    </button>
+
+    <div class="settings">
+      <p>CONTROLES</p>
+      <button onclick="setControl('arrows')">SETAS</button>
+      <button onclick="setControl('joy')">ANALÓGICO</button>
+    </div>
+  </section>
+
+  <section id="game" class="hidden">
+    <header>
+      <div class="score">
+        <span id="scoreBlue">0</span>
+        <span> X </span>
+        <span id="scoreRed">0</span>
+      </div>
+
+      <div id="timer">01:00</div>
+
+      <button id="pauseBtn" onclick="togglePause()">Ⅱ</button>
+    </header>
+
+    <canvas id="cv" width="900" height="440"></canvas>
+
+    <div id="message" class="hidden"></div>
+
+    <div id="mobileControls">
+      <div class="playerControls" id="controls1">
+        <div class="movement">
+          <button class="move" data-player="1" data-action="left">◀</button>
+          <button class="move" data-player="1" data-action="right">▶</button>
+          <div id="joy1" class="joystick hidden">
+            <div class="joy-knob"></div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="jump" data-player="1">PULAR</button>
+          <button class="kick" data-player="1">CHUTAR</button>
+        </div>
+      </div>
+
+      <div class="playerControls hidden" id="controls2">
+        <div class="movement">
+          <button class="move" data-player="2" data-action="left">◀</button>
+          <button class="move" data-player="2" data-action="right">▶</button>
+          <div id="joy2" class="joystick hidden">
+            <div class="joy-knob"></div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="jump" data-player="2">PULAR</button>
+          <button class="kick" data-player="2">CHUTAR</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="pauseMenu" class="overlay hidden">
+      <h2>JOGO PAUSADO</h2>
+      <button onclick="togglePause()">CONTINUAR</button>
+      <button onclick="goMenu()">MENU</button>
+    </div>
+
+    <div id="endMenu" class="overlay hidden">
+      <h2 id="endTitle">FIM DE JOGO</h2>
+      <button onclick="rematch()">REVANCHE</button>
+      <button onclick="goMenu()">MENU</button>
+    </div>
+  </section>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
