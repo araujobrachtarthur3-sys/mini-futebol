@@ -28,4 +28,15 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+}/* Corrige a troca entre menu e partida */
+.hidden {
+  display: none !important;
+}
+
+#menu:not(.hidden) {
+  display: flex;
+}
+
+#game:not(.hidden) {
+  display: block;
 }
