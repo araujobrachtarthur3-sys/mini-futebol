@@ -1,4 +1,3 @@
-
 * {
   box-sizing: border-box;
   margin: 0;
@@ -12,6 +11,7 @@ body {
   color: white;
   font-family: Arial, sans-serif;
   min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -153,11 +153,122 @@ canvas {
   border-radius: 0 0 12px 12px;
 }
 
+#mobileControls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  z-index: 4;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+
+  padding: 0 12px;
+  pointer-events: none;
+}
+
+.playerControls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.controlTop {
+  display: flex;
+  justify-content: flex-start;
+  pointer-events: none;
+}
+
+.controlBottom {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  pointer-events: none;
+}
+
+.rightControls {
+  flex-direction: row;
+}
+
+#controls2 .controlTop {
+  justify-content: flex-end;
+}
+
+#controls1 button,
+#controls2 button,
+.joystick {
+  pointer-events: auto;
+}
+
+.movement {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.move {
+  width: clamp(43px, 6vw, 62px);
+  height: clamp(48px, 7vw, 66px);
+  background: #344766cc;
+  border: 2px solid #ffffff70;
+  font-size: clamp(22px, 3vw, 30px);
+}
+
+.jump,
+.kick {
+  min-width: 75px;
+  min-height: 48px;
+  padding: 13px 12px;
+  font-size: 12px;
+  border: 2px solid #ffffff70;
+  box-shadow: 0 3px 8px #0005;
+}
+
+.jump {
+  background: #1688edcc;
+}
+
+.kick {
+  background: #e34a53cc;
+}
+
+.move:active,
+.jump:active,
+.kick:active {
+  filter: brightness(1.4);
+  transform: scale(.94);
+}
+
+.joystick {
+  width: 85px;
+  height: 85px;
+  border-radius: 50%;
+  background: #344766bb;
+  border: 3px solid #ffffff80;
+  position: relative;
+  touch-action: none;
+}
+
+.joy-knob {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  background: #1688ed;
+  border: 2px solid white;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
 .overlay {
   position: absolute;
   inset: 0;
   z-index: 5;
-  background: #071326eF;
+  background: #071326ef;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -191,108 +302,86 @@ canvas {
   z-index: 3;
 }
 
-#mobileControls {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 15px 0;
-}
-
-.playerControls {
-  display: flex;
-  flex: 1;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-
-.movement,
-.actions {
-  display: flex;
-  gap: 7px;
-  align-items: center;
-}
-
-.move {
-  width: 48px;
-  height: 48px;
-  background: #344766;
-  font-size: 24px;
-}
-
-.jump {
-  background: #1688ed;
-  padding: 15px 12px;
-}
-
-.kick {
-  background: #e34a53;
-  padding: 15px 12px;
-}
-
-.move:active,
-.jump:active,
-.kick:active {
-  filter: brightness(1.4);
-  transform: scale(.94);
-}
-
-.joystick {
-  width: 90px;
-  height: 90px;
-  border-radius: 50%;
-  background: #344766;
-  border: 3px solid #6681a8;
-  position: relative;
-  touch-action: none;
-}
-
-.joy-knob {
-  width: 35px;
-  height: 35px;
-  border-radius: 50%;
-  background: #1688ed;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-
 @media (max-width: 600px) {
   #app {
-    padding: 7px;
+    padding: 5px;
   }
 
   #menu {
     padding: 25px 15px;
   }
 
+  header {
+    padding: 9px 12px;
+  }
+
+  .score {
+    font-size: 23px;
+  }
+
+  #timer {
+    font-size: 21px;
+  }
+
   #mobileControls {
-    gap: 5px;
+    bottom: 7px;
+    padding: 0 7px;
   }
 
   .playerControls {
-    flex-direction: column;
-    gap: 10px;
+    gap: 5px;
+  }
+
+  .controlBottom {
+    gap: 5px;
+  }
+
+  .movement {
+    gap: 3px;
   }
 
   .move {
-    width: 39px;
+    width: 38px;
     height: 43px;
+    font-size: 21px;
   }
 
-  .jump, .kick {
-    padding: 12px 8px;
-    font-size: 11px;
+  .jump,
+  .kick {
+    min-width: 59px;
+    min-height: 42px;
+    padding: 10px 6px;
+    font-size: 10px;
   }
 
   .joystick {
-    width: 75px;
-    height: 75px;
+    width: 65px;
+    height: 65px;
   }
 
-  .actions {
-    justify-content: center;
+  .joy-knob {
+    width: 29px;
+    height: 29px;
+  }
+}
+
+@media (max-width: 360px) {
+  #mobileControls {
+    padding: 0 3px;
+  }
+
+  .move {
+    width: 32px;
+    height: 39px;
+  }
+
+  .jump,
+  .kick {
+    min-width: 52px;
+    font-size: 9px;
+  }
+
+  .controlBottom {
+    gap: 3px;
   }
 }
